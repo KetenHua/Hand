@@ -1,142 +1,70 @@
-================================================================================
-                    机械手控制服务器 - 授权系统使用说明
-================================================================================
+Manipulator Control Server - User Manual
 
-📦 文件说明
---------------------------------------------------------------------------------
-  backend.py      - 主服务器程序（带授权验证）
-  license_gen.py  - 许可证生成器（仅供管理员使用）
-  license.key     - 许可证文件（激活后自动生成）
+File Description
+backend.py - Main server program (includes authorization verification system)
+license_gen.py - License generation tool (for administrator use only)
+license.key - License file (automatically generated after successful activation)
+========================================================================================================================================
+Quick Start
 
+Client Usage Procedure
+First-time program run:
 
-🚀 快速开始
---------------------------------------------------------------------------------
+python backend.py
 
-【客户端使用流程】
+The program will display the current Machine ID. Please send this ID to the administrator to obtain a license.
+After receiving the license key, activation can be performed in either of the following two ways:
+Paste the license key directly when running the program
+Save the license key as a license.key file (in the same directory as backend.py)
+Once activated successfully, the WebSocket server will start automatically.
+=========================================================================================================================================
+Administrator License Generation Procedure
+Run the license generator:
 
-1. 首次运行
-   > python backend.py
+python license_gen.py
 
-2. 程序会显示机器 ID，例如：
-   💻 机器 ID: a1b2c3d4e5f6g7h8
+Select Generate New License and enter the Machine ID provided by the client.
+You may specify an expiration period (default: 365 days). After generation, send the key to the client.
+Command-line Quick Generation
 
-3. 将机器 ID 发送给管理员获取许可证密钥
+# Generate a license valid for 365 days by default
+python license_gen.py <MachineID>
 
-4. 收到许可证后，有两种激活方式：
-   
-   方式 A - 直接输入：
-   运行 backend.py 时粘贴许可证密钥
-   
-   方式 B - 保存文件：
-   将许可证密钥保存为 license.key 文件（与 backend.py 同目录）
+# Generate a license valid for a specified number of days
+python license_gen.py <MachineID> 180
+==========================================================================================================================================
+Advanced Configuration
+Modify the Secret Key
+In backend.py and license_gen.py, modify the following constant and ensure consistency between the two files:
 
-5. 激活成功后，服务器会自动启动
+SECRET_KEY = "Your custom secret key"
 
+Modify the Default Validity Period
+Edit license_gen.py:
 
-【管理员生成许可证流程】
+DEFAULT_EXPIRE_DAYS = 365
 
-1. 运行许可证生成器：
-   > python license_gen.py
+Modify the Service Port
+In backend.py, change the WebSocket server port (default: 8765).
 
-2. 选择"生成新许可证"，输入客户的机器 ID
+License Format
+The license format is:
+MachineID-ExpirationDate-Signature
 
-3. 可选：设置有效期（默认 365 天）
-
-4. 将生成的许可证密钥发送给客户
-
-
-【命令行快速生成】
-
-  # 生成默认 365 天许可证
-  > python license_gen.py a1b2c3d4e5f6g7h8
-
-  # 生成 180 天许可证
-  > python license_gen.py a1b2c3d4e5f6g7h8 180
-
-
-🔧 高级配置
---------------------------------------------------------------------------------
-
-【修改密钥】
-
-编辑 backend.py 和 license_gen.py，修改以下常量：
-
-  SECRET_KEY = "你的自定义密钥"
-
-⚠️ 两个文件的密钥必须一致！
-
-
-【修改默认有效期】
-
-编辑 license_gen.py：
-
-  DEFAULT_EXPIRE_DAYS = 365  # 改为需要的天数
-
-
-【修改端口号】
-
-编辑 backend.py，找到 start() 调用：
-
-  await server.start(host="0.0.0.0", port=8765)
-
-
-📋 许可证格式
---------------------------------------------------------------------------------
-
-许可证密钥格式：机器 ID-过期日期 - 签名
-
-示例：a1b2c3d4e5f6g7h8-20270321-0123456789abcdef0123456789abcdef
-
-  - 机器 ID: 16 位，绑定特定电脑
-  - 过期日期：8 位数字 (YYYYMMDD)
-  - 签名：32 位哈希值
-
-
-🔐 安全说明
---------------------------------------------------------------------------------
-
-1. license_gen.py 仅供管理员持有，不要分发给客户
-
-2. 客户只能运行 backend.py，无法生成许可证
-
-3. 许可证与机器 ID 绑定，无法在其他电脑使用
-
-4. 建议定期更换 SECRET_KEY 提高安全性
-
-
-🛠️ 代码混淆（可选）
---------------------------------------------------------------------------------
-
-如需进一步保护代码，可使用 PyArmor 进行混淆：
-
-  # 安装
-  > pip install pyarmor
-
-  # 混淆 backend.py
-  > pyarmor gen backend.py
-
-  # 运行混淆后的程序
-  > python dist/backend.py
-
-
-📞 常见问题
---------------------------------------------------------------------------------
-
-Q: 客户换了电脑怎么办？
-A: 新电脑会生成新的机器 ID，需要重新生成许可证
-
-Q: 许可证过期了怎么办？
-A: 联系管理员生成新的许可证
-
-Q: 如何验证现有许可证？
-A: 运行 license_gen.py，选择"验证现有许可证"
-
-Q: 端口被占用怎么办？
-A: 修改 backend.py 中的端口号，或关闭占用端口的程序
-
-
-================================================================================
-                              技术支持
-================================================================================
-
-如有问题，请联系系统管理员。
+Example
+a1b2c3d4e5f6g7h8-20270321-0123456789abcdef0123456789abcdef
+-Machine ID: 16 characters, bound to specific hardware
+-Expiration Date: 8 digits (YYYYMMDD)
+-Signature: 32-character hash value
+=======================================================================================================================================
+Security Notes
+license_gen.py is for administrator use only.
+Licenses are strongly bound to Machine IDs and cannot be used on other computers.
+It is recommended to replace the SECRET_KEY regularly to improve security.
+=======================================================================================================================================
+Q: What should the client do after changing computers?
+A: The new device will generate a new Machine ID, and a new license must be applied for.
+Q: What if the license expires?
+A: Contact the administrator to generate a new license.
+Q: What if the port is occupied?
+A: Modify the port number in backend.py or free the occupied port.
